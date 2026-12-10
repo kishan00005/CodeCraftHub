@@ -430,3 +430,25 @@ Example `courses.json`:
 This project uses Flask's built-in development server (`python app.py`), which runs locally at http://127.0.0.1:5000.
 
 The application is intended for development and learning. For production use, deploy it with a production WSGI server and use a database instead of a local JSON file.
+
+## Web Dashboard
+
+The project includes a single-page dashboard (`dashboard.html`) for adding, editing, and deleting courses from the browser. It uses plain HTML, CSS, and JavaScript and talks to the API above.
+
+### Run the dashboard
+
+1. Start the API:
+
+   ```
+   python app.py
+   ```
+
+2. In a second terminal window, serve the dashboard:
+
+   ```
+   python -m http.server 8000
+   ```
+
+3. Open http://127.0.0.1:8000/dashboard.html in your browser.
+
+The API uses Flask-CORS so the dashboard, served from a different port, is allowed to call it. Flask-CORS is installed with `pip install -r requirements.txt`.
