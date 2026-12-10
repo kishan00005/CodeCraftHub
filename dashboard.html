@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeCraftHub: Your Learning Management Platform</title>
+<style>
+  :root {
+    --primary: #8B5CF6;
+    --primary-dark: #7C3AED;
+    --primary-light: #EDE9FE;
+    --success: #F59E0B;
+    --success-dark: #D97706;
+    --danger: #EF4444;
+    --danger-dark: #DC2626;
+    --text: #1F2937;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --bg: #F9FAFB;
+    --surface: #FFFFFF;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 32px 24px;
+    text-align: center;
+  }
+
+  header h1 { font-size: 1.75rem; font-weight: 700; }
+  header p { margin-top: 6px; opacity: 0.9; font-size: 0.95rem; }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-grid .full { grid-column: 1 / -1; }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  }
+
+  input.invalid, textarea.invalid, select.invalid {
+    border-color: var(--danger);
+  }
+
+  textarea { resize: vertical; min-height: 72px; }
+
+  .field-error {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-top: 4px;
+    min-height: 0;
+    display: none;
+  }
+
+  .field-error.visible { display: block; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  }
+
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+
+  .btn-edit { background: var(--primary-light); color: var(--primary-dark); }
+  .btn-edit:hover:not(:disabled) { background: #DDD6FE; }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-dark); }
+
+  .btn-secondary {
+    background: #fff;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--bg); }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    justify-content: flex-end;
+  }
+
+  .alert {
+    display: none;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    border: 1px solid transparent;
+  }
+
+  .alert.visible { display: block; animation: fadeIn 0.2s ease; }
+  .alert-success { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+  .alert-error { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .spinner {
+    display: none;
+    width: 36px;
+    height: 36px;
+    margin: 30px auto;
+    border: 4px solid var(--primary-light);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  .spinner.visible { display: block; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .btn .btn-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  .btn-edit .btn-spinner {
+    border-color: rgba(124, 58, 237, 0.3);
+    border-top-color: var(--primary-dark);
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: #FAF9FE; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-not-started { background: var(--border); color: var(--text-muted); }
+  .status-in-progress { background: #FEF3C7; color: #92400E; }
+  .status-completed { background: #D1FAE5; color: #065F46; }
+
+  .actions-cell { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-muted);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    z-index: 100;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 560px;
+    padding: 24px;
+    animation: fadeIn 0.2s ease;
+    margin-top: 6vh;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .course-id {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* Mobile cards */
+  .mobile-only { display: none; }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .table-wrap table, .table-wrap thead, .table-wrap tbody,
+    .table-wrap tr, .table-wrap td, .table-wrap th { display: block; }
+    .table-wrap thead { display: none; }
+    .table-wrap tr {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      padding: 8px 0;
+    }
+    .table-wrap td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .table-wrap td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .table-wrap td:last-child { border-bottom: none; }
+    .actions-cell { justify-content: flex-end; }
+    .form-actions { flex-direction: column; }
+    .form-actions .btn { width: 100%; }
+    .modal { margin-top: 2vh; }
+  }
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+<header>
+  <h1>CodeCraftHub: Your Learning Management Platform</h1>
+  <p>Plan, track, and complete your learning courses</p>
+</header>
+
+<div class="container">
+
+  <div id="globalAlert" class="alert" role="alert"></div>
+
+  <section class="card">
+    <h2>Add New Course</h2>
+    <form id="addCourseForm" novalidate>
+      <div class="form-grid">
+        <div class="full">
+          <label for="add-name">Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="add-name" name="name" placeholder="e.g. Advanced JavaScript Patterns" />
+          <div class="field-error" data-error-for="name"></div>
+        </div>
+        <div class="full">
+          <label for="add-description">Description <span aria-hidden="true">*</span></label>
+          <textarea id="add-description" name="description" placeholder="What will you learn in this course?"></textarea>
+          <div class="field-error" data-error-for="description"></div>
+        </div>
+        <div>
+          <label for="add-target_date">Target Date <span aria-hidden="true">*</span></label>
+          <input type="date" id="add-target_date" name="target_date" />
+          <div class="field-error" data-error-for="target_date"></div>
+        </div>
+        <div>
+          <label for="add-status">Status <span aria-hidden="true">*</span></label>
+          <select id="add-status" name="status">
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <div class="field-error" data-error-for="status"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="addSubmitBtn">Add Course</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>My Courses</h2>
+    <div id="listAlert" class="alert" role="alert"></div>
+    <div class="spinner" id="listSpinner" aria-label="Loading courses"></div>
+    <div class="table-wrap" id="coursesTableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Target Date</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="coursesBody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      No courses yet. Add your first course using the form above.
+    </div>
+  </section>
+
+</div>
+
+<!-- Edit modal -->
+<div class="modal-overlay" id="editModalOverlay" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="editModalTitle">Edit Course <span class="course-id" id="editCourseId"></span></h2>
+      <button type="button" class="modal-close" id="editCloseBtn" aria-label="Close">&times;</button>
+    </div>
+    <form id="editCourseForm" novalidate>
+      <div class="form-grid">
+        <div class="full">
+          <label for="edit-name">Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="edit-name" name="name" />
+          <div class="field-error" data-error-for="name"></div>
+        </div>
+        <div class="full">
+          <label for="edit-description">Description <span aria-hidden="true">*</span></label>
+          <textarea id="edit-description" name="description"></textarea>
+          <div class="field-error" data-error-for="description"></div>
+        </div>
+        <div>
+          <label for="edit-target_date">Target Date <span aria-hidden="true">*</span></label>
+          <input type="date" id="edit-target_date" name="target_date" />
+          <div class="field-error" data-error-for="target_date"></div>
+        </div>
+        <div>
+          <label for="edit-status">Status <span aria-hidden="true">*</span></label>
+          <select id="edit-status" name="status">
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <div class="field-error" data-error-for="status"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" id="editCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="editSubmitBtn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var API_URL = "http://127.0.0.1:5000/api/courses";
+  var STATUSES = ["Not Started", "In Progress", "Completed"];
+
+  var addForm = document.getElementById("addCourseForm");
+  var addSubmitBtn = document.getElementById("addSubmitBtn");
+  var editForm = document.getElementById("editCourseForm");
+  var editSubmitBtn = document.getElementById("editSubmitBtn");
+  var editModalOverlay = document.getElementById("editModalOverlay");
+  var editCloseBtn = document.getElementById("editCloseBtn");
+  var editCancelBtn = document.getElementById("editCancelBtn");
+  var coursesBody = document.getElementById("coursesBody");
+  var listSpinner = document.getElementById("listSpinner");
+  var emptyState = document.getElementById("emptyState");
+  var globalAlert = document.getElementById("globalAlert");
+  var listAlert = document.getElementById("listAlert");
+  var editingCourseId = null;
+
+  // ---------- API helpers ----------
+
+  function buildUrl(id) {
+    return id ? API_URL + "/" + id : API_URL;
+  }
+
+  function parseBody(response) {
+    return response.text().then(function (text) {
+      if (!text) return {};
+      try { return JSON.parse(text); } catch (e) { return { raw: text }; }
+    });
+  }
+
+  // Returns { ok, status, data }
+  function apiRequest(method, id, body) {
+    var options = {
+      method: method,
+      headers: { "Content-Type": "application/json" }
+    };
+    if (body) options.body = JSON.stringify(body);
+
+    return fetch(buildUrl(id), options)
+      .then(function (response) {
+        return parseBody(response).then(function (data) {
+          return { ok: response.ok, status: response.status, data: data };
+        });
+      })
+      .catch(function () {
+        return {
+          ok: false,
+          status: 0,
+          data: { success: false, error: "Could not reach the API at " + API_URL + ". Make sure your backend server is running." }
+        };
+      });
+  }
+
+  // ---------- UI helpers ----------
+
+  function showAlert(el, message, type) {
+    el.textContent = message;
+    el.className = "alert alert-" + type + " visible";
+  }
+
+  function hideAlert(el) {
+    el.className = "alert";
+    el.textContent = "";
+  }
+
+  function setButtonLoading(btn, isLoading, loadingText) {
+    if (isLoading) {
+      btn.disabled = true;
+      btn.dataset.originalText = btn.textContent;
+      btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>' + loadingText;
+    } else {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.originalText || btn.textContent;
+    }
+  }
+
+  function clearFieldErrors(scope) {
+    scope.querySelectorAll(".field-error").forEach(function (el) {
+      el.textContent = "";
+      el.classList.remove("visible");
+    });
+    scope.querySelectorAll(".invalid").forEach(function (el) {
+      el.classList.remove("invalid");
+    });
+  }
+
+  function setFieldError(scope, field, message) {
+    var errorEl = scope.querySelector('[data-error-for="' + field + '"]');
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.add("visible");
+    }
+    var input = scope.querySelector('[name="' + field + '"]');
+    if (input) input.classList.add("invalid");
+  }
+
+  function applyServerFieldErrors(scope, details) {
+    if (!details || typeof details !== "object") return;
+    Object.keys(details).forEach(function (field) {
+      setFieldError(scope, field, details[field]);
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatDate(value) {
+    if (!value) return "-";
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return String(value);
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, "0");
+    var day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+  }
+
+  function statusClass(status) {
+    switch (status) {
+      case "In Progress": return "status-in-progress";
+      case "Completed": return "status-completed";
+      default: return "status-not-started";
+    }
+  }
+
+  function clientValidate(scope) {
+    var valid = true;
+    var fields = ["name", "description", "target_date", "status"];
+    fields.forEach(function (field) {
+      var input = scope.querySelector('[name="' + field + '"]');
+      var value = input ? input.value.trim() : "";
+      if (!value) {
+        setFieldError(scope, field, "This field is required.");
+        valid = false;
+      }
+    });
+    return valid;
+  }
+
+  function readForm(scope) {
+    return {
+      name: scope.querySelector('[name="name"]').value.trim(),
+      description: scope.querySelector('[name="description"]').value.trim(),
+      target_date: scope.querySelector('[name="target_date"]').value.trim(),
+      status: scope.querySelector('[name="status"]').value
+    };
+  }
+
+  // ---------- Course list ----------
+
+  function renderCourses(courses) {
+    coursesBody.innerHTML = "";
+    if (!courses.length) {
+      emptyState.style.display = "block";
+      return;
+    }
+    emptyState.style.display = "none";
+
+    courses.forEach(function (course, index) {
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td data-label="#">' + (index + 1) + "</td>" +
+        '<td data-label="Name">' + escapeHtml(course.name) + "</td>" +
+        '<td data-label="Description">' + escapeHtml(course.description) + "</td>" +
+        '<td data-label="Target Date">' + escapeHtml(formatDate(course.target_date)) + "</td>" +
+        '<td data-label="Status"><span class="status-badge ' + statusClass(course.status) + '">' +
+          escapeHtml(course.status) + "</span></td>" +
+        '<td data-label="Created">' + escapeHtml(formatDate(course.created_at)) + "</td>" +
+        '<td data-label="Actions"><div class="actions-cell">' +
+          '<button type="button" class="btn btn-edit" data-action="edit" data-id="' + escapeHtml(course.id) + '">Edit</button>' +
+          '<button type="button" class="btn btn-danger" data-action="delete" data-id="' + escapeHtml(course.id) + '">Remove</button>' +
+        "</div></td>";
+      coursesBody.appendChild(tr);
+    });
+  }
+
+  function loadCourses() {
+    hideAlert(listAlert);
+    listSpinner.classList.add("visible");
+    emptyState.style.display = "none";
+    coursesBody.innerHTML = "";
+
+    apiRequest("GET")
+      .then(function (result) {
+        listSpinner.classList.remove("visible");
+        if (result.ok && result.data && result.data.success) {
+          renderCourses(result.data.courses || []);
+        } else {
+          var message = (result.data && result.data.error) || "Failed to load courses.";
+          showAlert(listAlert, message, "error");
+          emptyState.style.display = "none";
+        }
+      });
+  }
+
+  // ---------- Add course ----------
+
+  addForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    hideAlert(globalAlert);
+    clearFieldErrors(addForm);
+
+    var course = readForm(addForm);
+    if (!clientValidate(addForm)) return;
+
+    setButtonLoading(addSubmitBtn, true, "Adding...");
+    apiRequest("POST", null, course)
+      .then(function (result) {
+        setButtonLoading(addSubmitBtn, false);
+        if (result.ok && result.data && result.data.success) {
+          showAlert(globalAlert, 'Course "' + result.data.course.name + '" added successfully.', "success");
+          addForm.reset();
+          loadCourses();
+        } else {
+          applyServerFieldErrors(addForm, result.data && result.data.details);
+          var message = (result.data && result.data.error) || "Failed to add the course. Please try again.";
+          showAlert(globalAlert, message, "error");
+        }
+      });
+  });
+
+  // ---------- Edit course (modal) ----------
+
+  function openEditModal(course) {
+    editingCourseId = course.id;
+    document.getElementById("editCourseId").textContent = "(#" + course.id + ")";
+    editForm.querySelector('[name="name"]').value = course.name || "";
+    editForm.querySelector('[name="description"]').value = course.description || "";
+    editForm.querySelector('[name="target_date"]').value = course.target_date || "";
+    editForm.querySelector('[name="status"]').value = course.status || "Not Started";
+    clearFieldErrors(editForm);
+    hideAlert(globalAlert);
+    editModalOverlay.classList.add("visible");
+  }
+
+  function closeEditModal() {
+    editModalOverlay.classList.remove("visible");
+    editingCourseId = null;
+  }
+
+  editCloseBtn.addEventListener("click", closeEditModal);
+  editCancelBtn.addEventListener("click", closeEditModal);
+  editModalOverlay.addEventListener("click", function (event) {
+    if (event.target === editModalOverlay) closeEditModal();
+  });
+
+  editForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    hideAlert(globalAlert);
+    clearFieldErrors(editForm);
+
+    var course = readForm(editForm);
+    if (!clientValidate(editForm)) return;
+
+    setButtonLoading(editSubmitBtn, true, "Saving...");
+    apiRequest("PUT", editingCourseId, course)
+      .then(function (result) {
+        setButtonLoading(editSubmitBtn, false);
+        if (result.ok && result.data && result.data.success) {
+          closeEditModal();
+          showAlert(globalAlert, 'Course "' + result.data.course.name + '" updated successfully.', "success");
+          loadCourses();
+        } else {
+          applyServerFieldErrors(editForm, result.data && result.data.details);
+          var message = (result.data && result.data.error) || "Failed to update the course. Please try again.";
+          showAlert(globalAlert, message, "error");
+        }
+      });
+  });
+
+  // ---------- Row actions ----------
+
+  coursesBody.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    var id = button.getAttribute("data-id");
+    var action = button.getAttribute("data-action");
+
+    if (action === "edit") {
+      hideAlert(listAlert);
+      // Fetch fresh data for this course before opening the modal
+      setButtonLoading(button, true, "Loading...");
+      apiRequest("GET")
+        .then(function (result) {
+          setButtonLoading(button, false, "Edit");
+          var found = result.ok && result.data && result.data.success
+            ? (result.data.courses || []).filter(function (c) { return String(c.id) === String(id); })[0]
+            : null;
+          if (found) {
+            openEditModal(found);
+          } else {
+            showAlert(listAlert, "Could not load that course for editing.", "error");
+          }
+        });
+      return;
+    }
+
+    if (action === "delete") {
+      hideAlert(listAlert);
+      if (!window.confirm("Delete this course? This cannot be undone.")) return;
+      setButtonLoading(button, true, "Removing...");
+      apiRequest("DELETE", id)
+        .then(function (result) {
+          if (result.ok && result.data && result.data.success) {
+            showAlert(globalAlert, result.data.message || "Course deleted successfully.", "success");
+            loadCourses();
+          } else {
+            setButtonLoading(button, false, "Remove");
+            var message = (result.data && result.data.error) || "Failed to delete the course. Please try again.";
+            showAlert(listAlert, message, "error");
+          }
+        });
+    }
+  });
+
+  // ---------- Init ----------
+
+  loadCourses();
+})();
+</script>
+
+</body>
+</html>

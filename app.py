@@ -3,10 +3,12 @@ import os
 from datetime import date, datetime, timezone
 
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 
 
 # Create the Flask application.
 app = Flask(__name__)
+CORS(app)
 
 # Store courses.json in the same folder as this app.py file.
 DATA_FILE = os.path.join(os.path.dirname(__file__), "courses.json")
